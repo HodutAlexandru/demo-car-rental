@@ -24,7 +24,7 @@ Start with a clean git worktree.
 
 Then choose:
 
-    docs/features/feature-02-vehicle-category.md
+    docs/features/feature-02-prevent-overlapping-rentals.md
 
 Run your coding agent through `harness/harness.sh`, driving Claude Code via
 `--agent-cmd`. The command runs with the repo as its working directory and
@@ -44,7 +44,7 @@ required, not optional, for this to work unattended.
 
     harness/harness.sh \
       --agent-cmd 'claude -p "$HARNESS_PROMPT" --dangerously-skip-permissions' \
-      --feature docs/features/feature-02-vehicle-category.md \
+      --feature docs/features/feature-02-prevent-overlapping-rentals.md \
       --max-attempts 5
 
 Verified against Claude Code 2.1.238: `-p`/`--print` runs one-shot and exits;

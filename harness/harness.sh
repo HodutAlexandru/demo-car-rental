@@ -8,7 +8,7 @@
 #
 # Usage:
 #   harness/harness.sh --agent-cmd 'YOUR_AGENT_COMMAND' \
-#       --feature docs/features/feature-02-vehicle-category.md --max-attempts 5
+#       --feature docs/features/feature-02-prevent-overlapping-rentals.md --max-attempts 5
 #
 # The agent command receives the feature file path in FEATURE_SPEC, the
 # repository root in REPO_ROOT, and the generated prompt in HARNESS_PROMPT.

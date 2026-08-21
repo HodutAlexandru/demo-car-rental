@@ -108,7 +108,7 @@ It intentionally stays thin:
 
 Start with the feature:
 
-    docs/features/feature-02-vehicle-category.md
+    docs/features/feature-02-prevent-overlapping-rentals.md
 
 The first experiment should be done in a clean git worktree.
 
@@ -127,7 +127,7 @@ unless the feature specification explicitly requires it.
 `feature-01-return-rental.md` is already implemented. It is a baseline example
 of how requirements map to executable tests.
 
-`feature-02-vehicle-category.md` is intentionally NOT implemented. It is the
+`feature-02-prevent-overlapping-rentals.md` is intentionally NOT implemented. It is the
 first autonomous-agent challenge.
 
 ## Important experiment
