@@ -1,0 +1,8 @@
+CREATE TABLE rentals (
+    id UUID PRIMARY KEY,
+    renter_name VARCHAR(120) NOT NULL,
+    notes VARCHAR(1000),
+    status VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
+);

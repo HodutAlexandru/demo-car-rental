@@ -1,0 +1,113 @@
+### Car Rental Service — request flows
+### Compatible with the IntelliJ/WebStorm HTTP Client and the VS Code "REST Client" extension.
+### Run requests top to bottom within a section; later requests reuse ids captured from earlier responses.
+
+@baseUrl = http://localhost:8080
+
+### Create a rental
+# @name createRental
+POST {{baseUrl}}/rentals
+Content-Type: application/json
+
+{
+  "renterName": "Alex Hodut",
+  "notes": "Weekend rental"
+}
+
+> {%
+    client.global.set("rentalId", response.body.id);
+%}
+
+
+### List all rentals
+GET {{baseUrl}}/rentals
+
+
+### Get the rental by id
+GET {{baseUrl}}/rentals/{{renatlId}}
+
+
+### Update the rental (only allowed while RESERVED)
+PUT {{baseUrl}}/rentals/{{renatlId}}
+Content-Type: application/json
+
+{
+  "renterName": "Alex Hodut",
+  "notes": "Extended to a full week"
+}
+
+
+### Return the car (RESERVED -> RETURNED)
+POST {{baseUrl}}/rentals/{{rentalId}}/return
+
+
+### Returning again fails: already RETURNED -> 409
+POST {{baseUrl}}/rentals/{{rentalId}}/return
+
+
+### Updating a RETURNED rental fails -> 409
+PUT {{baseUrl}}/rentals/{{rentalId}}
+Content-Type: application/json
+
+{
+  "renterName": "Alex Hodut",
+  "notes": "should be rejected"
+}
+
+
+### Deleting a RETURNED rental fails -> 409
+DELETE {{baseUrl}}/rentals/{{rentalId}}
+
+
+###############################################
+### Delete flow (needs a rental still RESERVED)
+###############################################
+
+### Create a rental to delete
+# @name createRentalToDelete
+POST {{baseUrl}}/rentals
+Content-Type: application/json
+
+{
+  "renterName": "Delete Me",
+  "notes": "created only to be deleted"
+}
+
+> {%
+    client.global.set("deleteId", response.body.id);
+%}
+
+
+### Delete the rental while still RESERVED -> 204
+DELETE {{baseUrl}}/rentals/{{deleteId}}
+
+
+### Fetching the deleted rental -> 404
+GET {{baseUrl}}/rentals/{{deleteId}}
+
+
+#####################
+### Validation errors
+#####################
+
+### Creating with a blank renterName -> 400
+POST {{baseUrl}}/rentals
+Content-Type: application/json
+
+{
+  "renterName": "",
+  "notes": "missing renter name"
+}
+
+
+### Fetching an unknown rental -> 404
+GET {{baseUrl}}/rentals/00000000-0000-0000-0000-000000000000
+
+
+### Updating an unknown rental -> 404
+PUT {{baseUrl}}/rentals/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+
+{
+  "renterName": "Nobody"
+}

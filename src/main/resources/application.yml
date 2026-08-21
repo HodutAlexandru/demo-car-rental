@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: car-rental-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/carrentaldb}
+    username: ${DB_USERNAME:carrental}
+    password: ${DB_PASSWORD:carrental}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
