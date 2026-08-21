@@ -1,7 +1,6 @@
-# Car Rental Service — Harness Engineering Lab
+# Car Rental Service
 
-A deliberately small Spring Boot CRUD service designed as a testbed for an
-autonomous coding agent.
+A small Spring Boot CRUD service for managing car rentals.
 
 ## Stack
 
@@ -17,21 +16,27 @@ autonomous coding agent.
 - Checkstyle
 - PIT mutation testing
 
+## Architecture
+
+Controller -> Service -> Repository. Controllers do not depend on
+repositories. JPA entities live in the `rental` package. Constructor
+injection only. Database changes go through Flyway migrations.
+
 ## Verification layers
 
 ### 1. Compile
 
-    ./mvnw compile
+    mvn compile
 
 ### 2. Checkstyle
 
 Runs automatically during `verify`.
 
-    ./mvnw checkstyle:check
+    mvn checkstyle:check
 
 ### 3. Unit tests
 
-    ./mvnw test
+    mvn test
 
 ### 4. Integration tests
 
@@ -48,21 +53,21 @@ against PostgreSQL.
 
 ### 7. Full verification
 
-    ./mvnw verify
+    mvn verify
 
 ### 8. Mutation testing
 
-    ./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
+    mvn test-compile org.pitest:pitest-maven:mutationCoverage
 
 The mutation threshold is 80%.
 
-## First run
+## Running locally
 
 Requirements:
 
 - JDK 21
 - Docker
-- Maven (or generate/use the Maven Wrapper if you add it)
+- Maven
 
 Run:
 
@@ -86,76 +91,6 @@ property), not a project requirement — it's not baked into `pom.xml` because
 it's specific to sandboxes with this kind of socket proxy, not something
 every environment needs.
 
-## Harness experiment
+## Manual API exploration
 
-The harness is in `harness/harness.sh`.
-
-It intentionally stays thin:
-
-    feature specification
-          ↓
-       coding agent
-          ↓
-       repository
-          ↓
-     ./mvnw verify
-          ↓
-      PASS / FAIL
-          ↓
-    failure feedback
-          ↓
-       coding agent
-
-Start with the feature:
-
-    docs/features/feature-02-prevent-overlapping-rentals.md
-
-The first experiment should be done in a clean git worktree.
-
-The agent should be allowed to modify application code and tests needed to
-implement the feature, but should not modify:
-
-- `CLAUDE.md`
-- `config/checkstyle/checkstyle.xml`
-- `pom.xml`
-- existing Flyway migrations
-
-unless the feature specification explicitly requires it.
-
-## Why there are two feature files
-
-`feature-01-return-rental.md` is already implemented. It is a baseline example
-of how requirements map to executable tests.
-
-`feature-02-prevent-overlapping-rentals.md` is intentionally NOT implemented. It is the
-first autonomous-agent challenge.
-
-## Important experiment
-
-Before trusting the harness, deliberately introduce small defects into the
-application and confirm the verification layers catch them:
-
-- wrong HTTP status
-- missing validation
-- broken Flyway column
-- Controller -> Repository dependency
-- formatting violation
-- mutation not detected by tests
-
-This proves that the harness has real feedback instead of merely producing a
-large test suite.
-
-## What is deliberately missing
-
-This is V1. It does not yet contain:
-
-- automatic PR creation
-- multiple specialized agents
-- long-term agent memory
-- automatic test selection
-- browser screenshots
-- production observability
-- sandboxed permissions
-
-Those should be added only after the basic implement -> verify -> repair loop
-works reliably.
+See `flows/rentals.http` for example requests against the running service.
