@@ -24,11 +24,11 @@ GET {{baseUrl}}/rentals
 
 
 ### Get the rental by id
-GET {{baseUrl}}/rentals/{{renatlId}}
+GET {{baseUrl}}/rentals/{{rentalId}}
 
 
 ### Update the rental (only allowed while RESERVED)
-PUT {{baseUrl}}/rentals/{{renatlId}}
+PUT {{baseUrl}}/rentals/{{rentalId}}
 Content-Type: application/json
 
 {
