@@ -77,7 +77,7 @@ for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
 You are implementing one feature in a small Spring Boot car-rental repository.
 
 Read:
-- AGENTS.md
+- CLAUDE.md
 - $FEATURE
 
 You must make a minimal, surgical implementation.

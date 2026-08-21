@@ -71,6 +71,21 @@ Run:
 If Docker is unavailable, unit/checkstyle/compile can still be used, but
 Testcontainers integration/E2E tests cannot provide meaningful verification.
 
+### Troubleshooting: Testcontainers can't find a valid Docker environment
+
+If `mvn verify` fails at the Testcontainers stage with something like
+`client version 1.32 is too old`, even though `docker version` shows a
+recent daemon, the Docker socket is behind a proxy/shim that misreports its
+API version during client negotiation. Force the version instead of letting
+Testcontainers negotiate it:
+
+    mvn verify -Dapi.version=1.44
+
+This is a client-side workaround (`-Dapi.version` is a `docker-java`
+property), not a project requirement — it's not baked into `pom.xml` because
+it's specific to sandboxes with this kind of socket proxy, not something
+every environment needs.
+
 ## Harness experiment
 
 The harness is in `harness/harness.sh`.
@@ -100,7 +115,7 @@ The first experiment should be done in a clean git worktree.
 The agent should be allowed to modify application code and tests needed to
 implement the feature, but should not modify:
 
-- `AGENTS.md`
+- `CLAUDE.md`
 - `config/checkstyle/checkstyle.xml`
 - `pom.xml`
 - existing Flyway migrations

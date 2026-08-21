@@ -26,21 +26,34 @@ Then choose:
 
     docs/features/feature-02-vehicle-category.md
 
-Run your coding agent through `harness/harness.sh`.
+Run your coding agent through `harness/harness.sh`, driving Claude Code via
+`--agent-cmd`. The command runs with the repo as its working directory and
+can read:
 
-Because different coding-agent CLIs have different syntax, pass the command
-you normally use through `--agent-cmd`. The command can read:
+- `$HARNESS_PROMPT` — the generated instructions, including feature spec path
+  and (from the second attempt on) prior verification failure output
+- `$FEATURE_SPEC` — absolute path to the feature file
+- `$REPO_ROOT` — absolute path to the repository
 
-- `$HARNESS_PROMPT`
-- `$FEATURE_SPEC`
-- `$REPO_ROOT`
+The agent must run non-interactively and exit on its own once it believes the
+implementation is ready — the harness is driving the loop, not a human
+approving each step. That means auto-approval / skip-permissions flags are
+required, not optional, for this to work unattended.
 
-Example shape:
+### Claude Code
 
     harness/harness.sh \
-      --agent-cmd 'YOUR_AGENT_CLI ... "$HARNESS_PROMPT"' \
+      --agent-cmd 'claude -p "$HARNESS_PROMPT" --dangerously-skip-permissions' \
       --feature docs/features/feature-02-vehicle-category.md \
       --max-attempts 5
+
+Verified against Claude Code 2.1.238: `-p`/`--print` runs one-shot and exits;
+`--dangerously-skip-permissions` is required so it can edit files and run
+`mvn`/tests without prompting. Add `--model <name>` to pin a specific model.
+
+Within a Claude Code session itself, use the `harness-agent` custom subagent
+(`.claude/agents/harness-agent.md`) instead of shelling out to `claude -p` —
+same role, no recursive subprocess.
 
 After it passes, inspect:
 
