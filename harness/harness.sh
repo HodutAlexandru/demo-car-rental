@@ -139,7 +139,46 @@ echo "=== HARNESS START ==="
 echo "Feature: $FEATURE"
 echo "Baseline git status: ${BASELINE_STATUS:-(clean)}"
 
+echo
+echo "=== BASELINE CHECK (before any agent attempt) ==="
+echo "Running mvn compile, then mvn verify, against the repository exactly as"
+echo "found — this distinguishes what the repo already looked like going in"
+echo "from what a given attempt breaks."
+
+baseline_failed=""
+BASELINE_OUTPUT=""
+
+if ! run_stage "Baseline: Compilation" "compile"; then
+  baseline_failed="Compilation"
+  BASELINE_OUTPUT="$STAGE_OUTPUT"
+fi
+
+if [[ -z "$baseline_failed" ]]; then
+  if ! run_stage "Baseline: Full verification" "verify"; then
+    baseline_failed="Full verification"
+    BASELINE_OUTPUT="$STAGE_OUTPUT"
+  fi
+else
+  echo
+  echo "--- Stage: Baseline: Full verification --- (skipped; baseline compilation already failed)"
+fi
+
 FEEDBACK="(none; this is the first attempt)"
+if [[ -n "$baseline_failed" ]]; then
+  echo
+  echo "Baseline ${baseline_failed} failed before any agent attempt ran. This is"
+  echo "the repository's starting state, not something an attempt broke; it will"
+  echo "be given to attempt 1 as its 'previous verification feedback'."
+  FEEDBACK="Baseline verification (run against the unmodified repository, before any
+agent attempt) failed at stage: ${baseline_failed}. This is the starting
+state of the repository, not something a previous attempt broke — it is
+the reason this feature needs work. Treat it as ground truth.
+
+$(echo "$BASELINE_OUTPUT" | tail -c 12000)"
+else
+  echo
+  echo "Baseline: PASS (compile and full verify both succeeded before any attempt)."
+fi
 
 for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
   echo

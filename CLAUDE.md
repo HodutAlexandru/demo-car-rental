@@ -62,10 +62,19 @@ verifying your own work.
 
 ## Agent loop
 
-1. Read the feature specification.
-2. Inspect the existing implementation and tests.
-3. Make a minimal implementation.
-4. Run the cheapest relevant checks first.
-5. Run full verification before finishing.
-6. If verification fails, use the failure output as feedback and fix the implementation.
-7. Report exactly what changed and what verification passed.
+1. Establish the baseline first: run `mvn compile`, then `mvn verify`, against
+   the repository as you found it, before reading the spec or touching any
+   code. This tells you whether the repo is already broken going in (for
+   example, locked tests already written against a contract the main code
+   doesn't implement yet) versus something a change you make breaks. `harness.sh`
+   does this automatically before attempt 1 and seeds the first attempt's
+   "previous verification feedback" with the result — but do it yourself too
+   whenever you're not sure that already happened (e.g. orchestrating a loop
+   by hand from inside a Claude Code session).
+2. Read the feature specification.
+3. Inspect the existing implementation and tests.
+4. Make a minimal implementation.
+5. Run the cheapest relevant checks first.
+6. Run full verification before finishing.
+7. If verification fails, use the failure output as feedback and fix the implementation.
+8. Report exactly what changed and what verification passed.

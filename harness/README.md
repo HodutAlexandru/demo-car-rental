@@ -57,15 +57,27 @@ same role, no recursive subprocess.
 
 ### Transparency when orchestrating from inside a Claude Code session
 
-`harness.sh` runs verification as discrete, fail-fast **stages** — in
-order: Compilation, Unit tests, Architecture tests (ArchUnit), Integration
-tests, E2E tests, then the full `mvn verify` as the authoritative gate
-CLAUDE.md names — and prints each stage's own result before the next stage
-starts. A stage that fails skips the remaining stages (no point running e2e
-if unit already failed) and its output becomes the feedback for the next
-attempt. Test classes are discovered by directory convention
-(`.../integration/**`, `.../e2e/**`, `.../architecture/**`, everything else
-counts as unit), not hardcoded, so this keeps working as tests are added.
+Before attempt 1, `harness.sh` runs a **baseline check** — `mvn compile`,
+then `mvn verify`, against the repository exactly as it was found, before
+any agent has touched it. This is the first thing the harness does, full
+stop, ahead of even generating the first prompt. If the baseline already
+fails (for example, locked tests already reference a contract the main
+code doesn't implement yet — the normal starting state for an unimplemented
+feature), that failure output seeds attempt 1's "previous verification
+feedback" instead of the placeholder "(none; this is the first attempt)".
+This distinguishes what the repository already looked like going in from
+what a given attempt broke.
+
+Then, per attempt, `harness.sh` runs verification as discrete, fail-fast
+**stages** — in order: Compilation, Unit tests, Architecture tests
+(ArchUnit), Integration tests, E2E tests, then the full `mvn verify` as the
+authoritative gate CLAUDE.md names — and prints each stage's own result
+before the next stage starts. A stage that fails skips the remaining stages
+(no point running e2e if unit already failed) and its output becomes the
+feedback for the next attempt. Test classes are discovered by directory
+convention (`.../integration/**`, `.../e2e/**`, `.../architecture/**`,
+everything else counts as unit), not hardcoded, so this keeps working as
+tests are added.
 
 Architecture tests get their own stage rather than being folded silently
 into "unit" specifically so their result is always visible on its own line
@@ -79,6 +91,10 @@ Whoever orchestrates this loop from *inside* a Claude Code session —
 instead of shelling out to `harness.sh` — must match that same behavior,
 narrated inline in the conversation, not left to run silently:
 
+- Run the baseline check first — `mvn compile`, then `mvn verify`, against
+  the untouched repository — before invoking any agent or writing any code,
+  and show its result. If it fails, that's the seed for attempt 1's
+  "previous verification feedback," not "(none; this is the first attempt)".
 - Show the exact prompt before each `harness-agent` attempt, not just a
   description of it.
 - Run each attempt so its progress is visible as it happens — do not let it
