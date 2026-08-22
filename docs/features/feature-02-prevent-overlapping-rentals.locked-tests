@@ -1,0 +1,3 @@
+src/test/java/com/example/carrental/rental/RentalServiceTest.java
+src/test/java/com/example/carrental/integration/RentalRepositoryIntegrationTest.java
+src/test/java/com/example/carrental/e2e/RentalApiE2ETest.java

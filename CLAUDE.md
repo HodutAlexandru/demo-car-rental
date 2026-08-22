@@ -48,6 +48,18 @@ For mutation testing run:
 
 A feature is complete only when the relevant tests and the full verification command pass.
 
+`mvn verify` runs architecture (ArchUnit) checks as part of the suite — do
+not skip or ignore that class. `ArchitectureTest` reports "Tests run: 0" as
+a normal quirk of how ArchUnit's JUnit 5 rules surface to Surefire; that is
+not the same thing as "the rules were not evaluated," but treat a 0 count
+there as something to notice and account for, not a result to wave past
+without registering what it does and doesn't tell you.
+
+`harness.sh` runs verification as discrete stages — compile, unit,
+architecture, integration, e2e, then the full `mvn verify` — each reported
+before the next runs; see `harness/README.md`. Follow the same shape when
+verifying your own work.
+
 ## Agent loop
 
 1. Read the feature specification.
